@@ -1,0 +1,54 @@
+:root {
+  --concrete: #d8d5cc;
+  --ink: #26282b;
+  --yellow: #ffc800;
+  --paper: #f3f1ea;
+  --miss: #b3261e;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--concrete);
+  color: var(--ink);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 500;
+}
+.page {
+  min-height: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.tape {
+  height: 22px;
+  margin: 0 -24px;
+  background: repeating-linear-gradient(-45deg, var(--yellow) 0 22px, var(--ink) 22px 44px);
+}
+.head h1 { font-size: clamp(2.6rem, 10vw, 5rem); font-weight: 800; line-height: 1; margin: 24px 0 12px; letter-spacing: -0.03em; }
+.head p { margin: 0; font-size: 1.15rem; }
+.game { display: grid; gap: 20px; }
+.load-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 1.05rem; }
+.bar { height: 28px; background: var(--paper); border: 3px solid var(--ink); }
+.fill { height: 100%; background: var(--ink); transition: width 0.25s ease-out; }
+.track {
+  position: relative; display: block; width: 100%; height: 72px; padding: 0;
+  background: var(--paper); border: 3px solid var(--ink); cursor: pointer; touch-action: manipulation;
+}
+.zone { position: absolute; top: 0; bottom: 0; background: var(--yellow); }
+.marker { position: absolute; top: -6px; bottom: -6px; width: 6px; margin-left: -3px; background: var(--ink); }
+.msg { min-height: 1.5em; margin: 0; }
+.score { margin: 0; opacity: 0.7; font-size: 0.95rem; }
+.win { background: var(--paper); border: 3px solid var(--ink); padding: 24px; }
+.win h2 { margin: 0 0 8px; font-size: 1.8rem; font-weight: 800; }
+.win p { margin: 0 0 16px; }
+button { font: inherit; }
+.win button {
+  background: var(--ink); color: var(--paper); border: 0; padding: 12px 20px; font-weight: 800; cursor: pointer;
+}
+.foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
