@@ -15,17 +15,23 @@ const STEPS = [
   "Done",
 ];
 
+const START = { speed: 38, width: 30 };
+const HINT = "Press space or tap to stop the marker in the yellow zone.";
 const rand = (w) => 4 + Math.random() * (92 - w);
+const fresh = () => ({
+  pos: 0, dir: 1, speed: START.speed, progress: 0,
+  zone: { start: 35, width: START.width },
+});
 
 export default function App() {
   const [pos, setPos] = useState(0);
   const [progress, setProgress] = useState(0);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
-  const [zone, setZone] = useState({ start: 40, width: 22 });
-  const [msg, setMsg] = useState("Press space or tap to stop the marker in the yellow zone.");
+  const [zone, setZone] = useState(fresh().zone);
+  const [msg, setMsg] = useState(HINT);
 
-  const g = useRef({ pos: 0, dir: 1, speed: 50, progress: 0, zone: { start: 40, width: 22 } });
+  const g = useRef(fresh());
   const done = progress >= 100;
 
   useEffect(() => {
@@ -50,33 +56,43 @@ export default function App() {
     const hit = s.pos >= s.zone.start && s.pos <= s.zone.start + s.zone.width;
     if (hit) {
       s.progress = Math.min(100, s.progress + 10);
-      s.speed += 7;
-      const width = Math.max(8, s.zone.width - 1.5);
+      s.speed = Math.min(100, s.speed + 4);
+      const width = Math.max(14, s.zone.width - 1);
       s.zone = { start: rand(width), width };
+      s.streak = (s.streak || 0) + 1;
+      s.best = Math.max(s.best || 0, s.streak);
       setZone(s.zone);
-      setStreak((n) => { setBest((b) => Math.max(b, n + 1)); return n + 1; });
       setMsg(s.progress >= 100 ? "" : "Nice. Loading…");
     } else {
-      s.progress = Math.max(0, s.progress - 5);
-      setStreak(0);
+      s.progress = Math.max(0, s.progress - 3);
+      s.streak = 0;
       setMsg("Missed. Progress slipped.");
     }
+    setStreak(s.streak);
+    setBest(s.best || 0);
     setProgress(s.progress);
   }, []);
 
-  const reset = () => {
-    g.current = { pos: 0, dir: 1, speed: 50, progress: 0, zone: { start: 40, width: 22 } };
-    setZone(g.current.zone); setProgress(0); setStreak(0); setPos(0);
-    setMsg("Press space or tap to stop the marker in the yellow zone.");
-  };
+  const reset = useCallback(() => {
+    const keepBest = g.current.best || 0;
+    g.current = { ...fresh(), best: keepBest, streak: 0 };
+    setZone(g.current.zone);
+    setProgress(0);
+    setStreak(0);
+    setPos(0);
+    setMsg(HINT);
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.code === "Space") { e.preventDefault(); done ? reset() : press(); }
+      if (e.code !== "Space" || e.repeat) return;
+      e.preventDefault();
+      if (g.current.progress >= 100) reset();
+      else press();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press, done]);
+  }, [press, reset]);
 
   return (
     <main className="page">
@@ -104,10 +120,15 @@ export default function App() {
             <button onClick={reset}>Play again</button>
           </div>
         ) : (
-          <button className="track" onClick={press} aria-label="Stop the marker">
+          <div
+            className="track"
+            role="button"
+            aria-label="Stop the marker"
+            onPointerDown={(e) => { e.preventDefault(); press(); }}
+          >
             <span className="zone" style={{ left: `${zone.start}%`, width: `${zone.width}%` }} />
             <span className="marker" style={{ left: `${pos}%` }} />
-          </button>
+          </div>
         )}
 
         <p className="msg" aria-live="polite">{msg}</p>
