@@ -56,7 +56,7 @@ export default function App() {
     const hit = s.pos >= s.zone.start && s.pos <= s.zone.start + s.zone.width;
     if (hit) {
       s.progress = Math.min(100, s.progress + 10);
-      s.speed = Math.min(100, s.speed + 4);
+      s.speed = Math.min(55, s.speed + 1.5);
       const width = Math.max(14, s.zone.width - 1);
       s.zone = { start: rand(width), width };
       s.streak = (s.streak || 0) + 1;
